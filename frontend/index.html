@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House Price Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="10" fill="#1a1a2e"/>
+          <path d="M18 8L7 17h3v11h6v-7h4v7h6V17h3L18 8z" fill="#e8d5b7"/>
+        </svg>
+        <span>EstimateIQ</span>
+      </div>
+      <nav class="header-nav">
+        <a href="#predict-section">Predict</a>
+        <a href="#analytics-section">Analytics</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Hero ───────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">ML-Powered Valuation</p>
+      <h1 class="hero-title">Know Your Home's<br/><em>True Worth</em></h1>
+      <p class="hero-desc">Enter a few details and our Linear Regression model — trained on 1,000 real-world style transactions — returns an instant price estimate.</p>
+      <div class="hero-badges">
+        <span class="badge">R² &gt; 99%</span>
+        <span class="badge">1,000 Data Points</span>
+        <span class="badge">Instant Results</span>
+      </div>
+    </div>
+    <div class="hero-illustration" aria-hidden="true">
+      <div class="house-card"></div>
+      <div class="house-card hc2"></div>
+      <div class="house-card hc3"></div>
+    </div>
+  </section>
+
+  <!-- ── Main content ───────────────────────────────────────────── -->
+  <main class="main-grid">
+
+    <!-- Prediction form -->
+    <section class="card form-card" id="predict-section">
+      <div class="card-label">Step 1 — Property Details</div>
+      <h2 class="card-title">Enter House Specs</h2>
+
+      <div class="form-grid">
+
+        <label class="field">
+          <span class="field-label">Area <span class="unit">sq ft</span></span>
+          <input type="number" id="area" min="100" max="20000" placeholder="e.g. 1500" required />
+          <span class="field-hint">100 – 20,000 sq ft</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Bedrooms</span>
+          <div class="stepper" id="bedrooms-stepper">
+            <button type="button" class="step-btn" data-action="dec" data-target="bedrooms">−</button>
+            <span class="step-val" id="bedrooms-val">3</span>
+            <input type="hidden" id="bedrooms" value="3" />
+            <button type="button" class="step-btn" data-action="inc" data-target="bedrooms">+</button>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Bathrooms</span>
+          <div class="stepper" id="bathrooms-stepper">
+            <button type="button" class="step-btn" data-action="dec" data-target="bathrooms">−</button>
+            <span class="step-val" id="bathrooms-val">2</span>
+            <input type="hidden" id="bathrooms" value="2" />
+            <button type="button" class="step-btn" data-action="inc" data-target="bathrooms">+</button>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Parking Spaces</span>
+          <div class="stepper" id="parking-stepper">
+            <button type="button" class="step-btn" data-action="dec" data-target="parking">−</button>
+            <span class="step-val" id="parking-val">1</span>
+            <input type="hidden" id="parking" value="1" />
+            <button type="button" class="step-btn" data-action="inc" data-target="parking">+</button>
+          </div>
+        </label>
+
+        <label class="field field-full">
+          <span class="field-label">House Age <span class="unit">years</span></span>
+          <input type="range" id="age-range" min="0" max="100" value="5" class="range-input" />
+          <div class="range-labels">
+            <span>New Build</span>
+            <span id="age-display" class="range-current">5 yrs</span>
+            <span>50+ yrs</span>
+          </div>
+          <input type="hidden" id="age" value="5" />
+        </label>
+
+      </div>
+
+      <button class="predict-btn" id="predict-btn" type="button">
+        <span class="btn-text">Get Price Estimate</span>
+        <span class="btn-loader" id="btn-loader" hidden>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="2" stroke-dasharray="35" stroke-dashoffset="10">
+              <animateTransform attributeName="transform" type="rotate" from="0 9 9" to="360 9 9" dur="0.8s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+          Estimating…
+        </span>
+      </button>
+
+      <div class="error-box" id="error-box" hidden>
+        <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" stroke="#c0392b" stroke-width="1.5"/><path d="M8 5v3.5M8 11h.01" stroke="#c0392b" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span id="error-msg">Something went wrong.</span>
+      </div>
+    </section>
+
+    <!-- Result card -->
+    <section class="card result-card" id="result-card">
+      <div class="card-label">Estimated Value</div>
+      <div class="result-placeholder" id="result-placeholder">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect x="4" y="20" width="40" height="24" rx="3" stroke="#c8c0b0" stroke-width="2"/>
+          <path d="M24 4L4 20h40L24 4z" stroke="#c8c0b0" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="18" y="30" width="12" height="14" rx="2" stroke="#c8c0b0" stroke-width="2"/>
+        </svg>
+        <p>Fill in the form and click<br/><strong>Get Price Estimate</strong></p>
+      </div>
+
+      <div class="result-content" id="result-content" hidden>
+        <div class="price-tag" id="price-display">₹0</div>
+        <p class="price-note">Estimated market value</p>
+
+        <div class="summary-grid" id="summary-grid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Analytics ──────────────────────────────────────────────── -->
+  <section class="analytics-section" id="analytics-section">
+    <div class="analytics-inner">
+
+      <div class="section-header">
+        <p class="hero-eyebrow">Model Intelligence</p>
+        <h2>Analytics &amp; Insights</h2>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row" id="stats-row">
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-predictions">—</div>
+          <div class="stat-label">Total Predictions</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-r2">—</div>
+          <div class="stat-label">Model Accuracy (R²)</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-mae">—</div>
+          <div class="stat-label">Mean Abs. Error</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-rows">—</div>
+          <div class="stat-label">Training Records</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3 class="chart-title">Area vs Price</h3>
+          <p class="chart-sub">Scatter of 200 sampled properties</p>
+          <div class="chart-wrap"><canvas id="areaChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Bedrooms vs Avg Price</h3>
+          <p class="chart-sub">Average price by bedroom count</p>
+          <div class="chart-wrap"><canvas id="bedroomChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Dataset summary -->
+      <div class="dataset-card" id="dataset-summary">
+        <h3>Dataset Summary</h3>
+        <div class="ds-grid" id="ds-grid"><!-- filled by JS --></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <p>EstimateIQ · Built with FastAPI + Scikit-learn · Model R² ≈ 99%</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
